@@ -1,0 +1,14 @@
+# Arquivos gerados pela compilação e pelos testes
+/build/
+/pdv
+/pdv.exe
+*.o
+*.d
+*.plist
+
+# Editores e sistema operacional
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

@@ -1,0 +1,5 @@
+# Normaliza finais de linha para LF em todos os sistemas, inclusive no
+# Windows: os scripts e as entradas dos testes dependem disso.
+* text=auto eol=lf
+
+*.pdf binary

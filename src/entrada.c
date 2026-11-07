@@ -9,6 +9,8 @@
 #include <stdlib.h>
 #include <string.h>
 
+#include "dinheiro.h"
+
 /* Maior linha aceita. Uma linha maior é descartada e a pergunta, repetida. */
 #define TAM_LINHA 256
 
@@ -102,6 +104,30 @@ int ler_inteiro(const char *pergunta, int min, int max)
             printf("  [!] Digite um valor entre %d e %d.\n", min, max);
         } else {
             return (int)valor;
+        }
+    }
+}
+
+long long ler_decimal(const char *pergunta, long long min, long long max)
+{
+    char linha[TAM_LINHA];
+
+    for (;;) {
+        const char *texto = perguntar(pergunta, linha, sizeof linha);
+        Centavos valor = 0;
+
+        if (texto == NULL || !dinheiro_de_texto(texto, &valor)) {
+            puts("  [!] Valor invalido. Use numeros com ate 2 casas decimais, ex.: 12,50");
+        } else if (valor < 0 && min >= 0) {
+            puts("  [!] O valor nao pode ser negativo.");
+        } else if (valor < min || valor > max) {
+            char texto_min[DINHEIRO_TAM_TEXTO];
+            char texto_max[DINHEIRO_TAM_TEXTO];
+            printf("  [!] Digite um valor entre %s e %s.\n",
+                   dinheiro_formatar(min, texto_min, sizeof texto_min),
+                   dinheiro_formatar(max, texto_max, sizeof texto_max));
+        } else {
+            return valor;
         }
     }
 }

@@ -19,6 +19,13 @@
 int ler_inteiro(const char *pergunta, int min, int max);
 
 /*
+ * Lê um número com até duas casas decimais, com vírgula ou ponto, no
+ * intervalo [min, max], e o devolve em centésimos ("4,99" -> 499). Serve
+ * para valores em reais (centavos) e para percentuais (pontos-base).
+ */
+long long ler_decimal(const char *pergunta, long long min, long long max);
+
+/*
  * Lê um texto não vazio, sem espaços nas pontas e sem caracteres de
  * controle, com no máximo (tamanho - 1) caracteres, e o copia em `destino`.
  */

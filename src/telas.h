@@ -1,0 +1,16 @@
+/*
+ * telas.h — Telas do PDV, uma por opção do menu principal.
+ *
+ * As telas são a única parte do programa que conversa com o operador: leem
+ * os dados com o módulo entrada, acionam as regras de negócio e mostram o
+ * resultado.
+ */
+#ifndef TELAS_H
+#define TELAS_H
+
+#include "estoque.h"
+
+/* Opção 1: cadastra um produto novo. */
+void tela_cadastrar_produto(Estoque *estoque);
+
+#endif /* TELAS_H */

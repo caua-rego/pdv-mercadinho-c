@@ -1,12 +1,15 @@
 /*
  * main.c — Ponto de entrada do PDV do mercadinho.
  *
- * Repete o menu principal até o operador escolher "Sair".
+ * Mantém o estado do dia (estoque) e repete o menu principal
+ * até o operador escolher "Sair". Cada opção é conduzida por uma tela.
  */
 #include <stdio.h>
 #include <stdlib.h>
 
 #include "entrada.h"
+#include "estoque.h"
+#include "telas.h"
 
 typedef enum {
     OPCAO_CADASTRAR = 1,
@@ -38,6 +41,10 @@ static void em_construcao(void)
 
 int main(void)
 {
+    Estoque estoque;
+
+    estoque_inicializar(&estoque);
+
     OpcaoMenu opcao;
     do {
         exibir_menu();
@@ -45,6 +52,8 @@ int main(void)
 
         switch (opcao) {
         case OPCAO_CADASTRAR:
+            tela_cadastrar_produto(&estoque);
+            break;
         case OPCAO_ENTRADA:
         case OPCAO_LISTAR:
         case OPCAO_CONSULTAR:

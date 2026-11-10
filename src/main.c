@@ -55,6 +55,8 @@ int main(void)
             tela_cadastrar_produto(&estoque);
             break;
         case OPCAO_ENTRADA:
+            tela_entrada_estoque(&estoque);
+            break;
         case OPCAO_LISTAR:
         case OPCAO_CONSULTAR:
         case OPCAO_VENDA:

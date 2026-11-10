@@ -23,6 +23,17 @@ static int ler_codigo_novo(const Estoque *estoque)
     }
 }
 
+/* Pede o código de um produto que deveria estar cadastrado. */
+static int ler_codigo_cadastrado(void)
+{
+    return ler_inteiro("Codigo do produto: ", PRODUTO_CODIGO_MIN, PRODUTO_CODIGO_MAX);
+}
+
+static void avisar_inexistente(int codigo)
+{
+    printf("[!] Produto com codigo %d nao encontrado.\n", codigo);
+}
+
 void tela_cadastrar_produto(Estoque *estoque)
 {
     puts("\n--- CADASTRAR PRODUTO ---");
@@ -48,4 +59,38 @@ void tela_cadastrar_produto(Estoque *estoque)
         return;
     }
     printf("[OK] Produto \"%s\" cadastrado com sucesso.\n", nome);
+}
+
+void tela_entrada_estoque(Estoque *estoque)
+{
+    puts("\n--- ENTRADA EM ESTOQUE ---");
+
+    if (estoque_vazio(estoque)) {
+        puts("[!] Nenhum produto cadastrado ainda.");
+        return;
+    }
+
+    int codigo = ler_codigo_cadastrado();
+    Produto *produto = estoque_buscar(estoque, codigo);
+    if (produto == NULL) {
+        avisar_inexistente(codigo);
+        return;
+    }
+
+    printf("Produto: %s (estoque atual: %d un.)\n", produto->nome, produto->quantidade);
+
+    int espaco = produto_espaco_livre(produto);
+    if (espaco < 1) {
+        printf("[!] Estoque ja esta no limite maximo de %d unidades.\n", PRODUTO_QTD_MAX);
+        return;
+    }
+
+    int recebida = ler_inteiro("Quantidade recebida: ", 1, espaco);
+    ResultadoEstoque resultado = produto_repor(produto, recebida);
+    if (resultado != ESTOQUE_OK) {
+        printf("[!] Entrada nao registrada: %s.\n", estoque_descrever(resultado));
+        return;
+    }
+    printf("[OK] Entrada registrada. Novo estoque de \"%s\": %d un.\n", produto->nome,
+           produto->quantidade);
 }

@@ -116,3 +116,19 @@ const char *estoque_descrever(ResultadoEstoque resultado)
     }
     return "resultado desconhecido";
 }
+
+int produto_espaco_livre(const Produto *produto)
+{
+    return PRODUTO_QTD_MAX - produto->quantidade;
+}
+
+ResultadoEstoque produto_repor(Produto *produto, int quantidade)
+{
+    assert(produto != NULL);
+
+    if (quantidade < 1 || quantidade > produto_espaco_livre(produto)) {
+        return ESTOQUE_QUANTIDADE_INVALIDA;
+    }
+    produto->quantidade += quantidade;
+    return ESTOQUE_OK;
+}

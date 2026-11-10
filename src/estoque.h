@@ -74,4 +74,10 @@ ResultadoEstoque estoque_cadastrar(Estoque *estoque, int codigo, const char *nom
 /* Descrição curta de um resultado, para mensagens ao operador. */
 const char *estoque_descrever(ResultadoEstoque resultado);
 
+/* Quantas unidades ainda cabem no estoque do produto (até PRODUTO_QTD_MAX). */
+int produto_espaco_livre(const Produto *produto);
+
+/* Soma `quantidade` (1 até o espaço livre) ao estoque do produto. */
+ResultadoEstoque produto_repor(Produto *produto, int quantidade);
+
 #endif /* ESTOQUE_H */

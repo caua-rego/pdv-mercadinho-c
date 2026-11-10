@@ -13,4 +13,7 @@
 /* Opção 1: cadastra um produto novo. */
 void tela_cadastrar_produto(Estoque *estoque);
 
+/* Opção 2: soma ao estoque as unidades recebidas de um produto. */
+void tela_entrada_estoque(Estoque *estoque);
+
 #endif /* TELAS_H */

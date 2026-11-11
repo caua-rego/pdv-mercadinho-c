@@ -18,6 +18,7 @@
 #include "dinheiro.h"
 
 #define ESTOQUE_CAPACIDADE 50 /* produtos distintos (enunciado) */
+#define ESTOQUE_MINIMO     5  /* abaixo disso, o estoque é considerado baixo */
 
 #define PRODUTO_NOME_MAX   30                     /* caracteres do nome (enunciado) */
 #define PRODUTO_TAM_NOME   (PRODUTO_NOME_MAX + 1) /* nome + '\0' final */
@@ -79,5 +80,11 @@ int produto_espaco_livre(const Produto *produto);
 
 /* Soma `quantidade` (1 até o espaço livre) ao estoque do produto. */
 ResultadoEstoque produto_repor(Produto *produto, int quantidade);
+
+/* O produto tem menos de ESTOQUE_MINIMO unidades? */
+bool produto_estoque_baixo(const Produto *produto);
+
+/* Quantos produtos cadastrados estão com estoque baixo. */
+int estoque_contar_baixos(const Estoque *estoque);
 
 #endif /* ESTOQUE_H */

@@ -16,4 +16,7 @@ void tela_cadastrar_produto(Estoque *estoque);
 /* Opção 2: soma ao estoque as unidades recebidas de um produto. */
 void tela_entrada_estoque(Estoque *estoque);
 
+/* Opção 3: lista os produtos, destacando os de estoque baixo. */
+void tela_listar_estoque(const Estoque *estoque);
+
 #endif /* TELAS_H */

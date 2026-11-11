@@ -132,3 +132,19 @@ ResultadoEstoque produto_repor(Produto *produto, int quantidade)
     produto->quantidade += quantidade;
     return ESTOQUE_OK;
 }
+
+bool produto_estoque_baixo(const Produto *produto)
+{
+    return produto->quantidade < ESTOQUE_MINIMO;
+}
+
+int estoque_contar_baixos(const Estoque *estoque)
+{
+    int baixos = 0;
+    for (int i = 0; i < estoque->total; i++) {
+        if (produto_estoque_baixo(&estoque->itens[i])) {
+            baixos++;
+        }
+    }
+    return baixos;
+}

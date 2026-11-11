@@ -7,6 +7,9 @@
 
 #include "entrada.h"
 
+/* Separador com a largura da tabela de estoque (62 colunas). */
+static const char LINHA_TABELA[] = "--------------------------------------------------------------";
+
 /* Pede códigos até receber um que ainda não esteja cadastrado. */
 static int ler_codigo_novo(const Estoque *estoque)
 {
@@ -93,4 +96,29 @@ void tela_entrada_estoque(Estoque *estoque)
     }
     printf("[OK] Entrada registrada. Novo estoque de \"%s\": %d un.\n", produto->nome,
            produto->quantidade);
+}
+
+void tela_listar_estoque(const Estoque *estoque)
+{
+    puts("\n--- ESTOQUE ---");
+
+    if (estoque_vazio(estoque)) {
+        puts("Nenhum produto cadastrado.");
+        return;
+    }
+
+    printf("%-8s %-30s %12s %8s\n", "CODIGO", "NOME", "PRECO (R$)", "QTD");
+    puts(LINHA_TABELA);
+
+    for (int i = 0; i < estoque->total; i++) {
+        const Produto *p = &estoque->itens[i];
+        char preco[DINHEIRO_TAM_TEXTO];
+        printf("%-8d %-30s %12s %8d%s\n", p->codigo, p->nome,
+               dinheiro_formatar(p->preco, preco, sizeof preco), p->quantidade,
+               produto_estoque_baixo(p) ? "  << ESTOQUE BAIXO" : "");
+    }
+
+    puts(LINHA_TABELA);
+    printf("%d produto(s) cadastrado(s). %d com estoque baixo (menos de %d un.).\n", estoque->total,
+           estoque_contar_baixos(estoque), ESTOQUE_MINIMO);
 }

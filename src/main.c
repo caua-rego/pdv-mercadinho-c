@@ -58,6 +58,8 @@ int main(void)
             tela_entrada_estoque(&estoque);
             break;
         case OPCAO_LISTAR:
+            tela_listar_estoque(&estoque);
+            break;
         case OPCAO_CONSULTAR:
         case OPCAO_VENDA:
         case OPCAO_RELATORIO:

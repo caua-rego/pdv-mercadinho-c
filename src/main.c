@@ -61,6 +61,8 @@ int main(void)
             tela_listar_estoque(&estoque);
             break;
         case OPCAO_CONSULTAR:
+            tela_consultar_produto(&estoque);
+            break;
         case OPCAO_VENDA:
         case OPCAO_RELATORIO:
             em_construcao();

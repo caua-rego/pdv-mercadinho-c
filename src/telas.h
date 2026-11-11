@@ -19,4 +19,7 @@ void tela_entrada_estoque(Estoque *estoque);
 /* Opção 3: lista os produtos, destacando os de estoque baixo. */
 void tela_listar_estoque(const Estoque *estoque);
 
+/* Opção 4: mostra a ficha de um produto. */
+void tela_consultar_produto(const Estoque *estoque);
+
 #endif /* TELAS_H */

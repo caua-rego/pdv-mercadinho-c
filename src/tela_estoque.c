@@ -122,3 +122,32 @@ void tela_listar_estoque(const Estoque *estoque)
     printf("%d produto(s) cadastrado(s). %d com estoque baixo (menos de %d un.).\n", estoque->total,
            estoque_contar_baixos(estoque), ESTOQUE_MINIMO);
 }
+
+static void exibir_ficha(const Produto *produto)
+{
+    char preco[DINHEIRO_TAM_TEXTO];
+    printf("  Codigo ....: %d\n", produto->codigo);
+    printf("  Nome ......: %s\n", produto->nome);
+    printf("  Preco .....: R$ %s\n", dinheiro_formatar(produto->preco, preco, sizeof preco));
+    printf("  Estoque ...: %d un.%s\n", produto->quantidade,
+           produto_estoque_baixo(produto) ? "  [ESTOQUE BAIXO]" : "");
+    printf("  Vendidos ..: %d un. hoje\n", produto->vendidos);
+}
+
+void tela_consultar_produto(const Estoque *estoque)
+{
+    puts("\n--- CONSULTAR PRODUTO ---");
+
+    if (estoque_vazio(estoque)) {
+        puts("[!] Nenhum produto cadastrado ainda.");
+        return;
+    }
+
+    int codigo = ler_codigo_cadastrado();
+    const Produto *produto = estoque_consultar(estoque, codigo);
+    if (produto == NULL) {
+        avisar_inexistente(codigo);
+        return;
+    }
+    exibir_ficha(produto);
+}

@@ -25,7 +25,14 @@ override CPPFLAGS += -MMD -MP
 SRC := $(wildcard src/*.c)
 OBJ := $(SRC:src/%.c=$(BUILD)/src/%.o)
 
-.PHONY: all run clean help
+# Testes unitários: só os módulos de regras de negócio, sem entrada/saída
+DOMINIO      := dinheiro estoque
+DOMINIO_OBJ  := $(DOMINIO:%=$(BUILD)/src/%.o)
+TESTE_SRC    := $(wildcard tests/unit/*.c)
+TESTE_OBJ    := $(TESTE_SRC:tests/unit/%.c=$(BUILD)/tests/%.o)
+TESTE_BIN    := $(BUILD)/testes_unitarios
+
+.PHONY: all run test test-unit clean help
 
 all: $(BIN) ## compila o PDV (./pdv)
 
@@ -36,8 +43,20 @@ $(BUILD)/src/%.o: src/%.c
 	@mkdir -p $(@D)
 	$(CC) $(CPPFLAGS) $(CFLAGS) -c $< -o $@
 
+$(BUILD)/tests/%.o: tests/unit/%.c
+	@mkdir -p $(@D)
+	$(CC) $(CPPFLAGS) -Isrc $(CFLAGS) -c $< -o $@
+
+$(TESTE_BIN): $(TESTE_OBJ) $(DOMINIO_OBJ)
+	$(CC) $(CFLAGS) $(LDFLAGS) -o $@ $^ $(LDLIBS)
+
 run: $(BIN) ## compila e executa o PDV
 	./$(BIN)
+
+test: test-unit ## roda todos os testes
+
+test-unit: $(TESTE_BIN) ## roda os testes unitários das regras de negócio
+	./$(TESTE_BIN)
 
 clean: ## apaga os arquivos gerados
 	rm -rf $(BUILD) $(BIN) $(BIN).exe
@@ -47,4 +66,4 @@ help: ## mostra esta ajuda
 	@grep -hE '^[a-z0-9-]+:.*## ' $(firstword $(MAKEFILE_LIST)) | \
 	        awk 'BEGIN { FS = ":.*## " } { printf "  make %-10s %s\n", $$1, $$2 }'
 
--include $(OBJ:.o=.d)
+-include $(OBJ:.o=.d) $(TESTE_OBJ:.o=.d)

@@ -11,6 +11,8 @@
 
 #include <stdbool.h>
 
+#include "estoque.h"
+
 #define VERIFICA(condicao) teste_verificar((condicao), #condicao, __FILE__, __LINE__)
 
 #define VERIFICA_IGUAL(esperado, obtido)                                                           \
@@ -28,7 +30,11 @@ void teste_verificar_texto(const char *esperado, const char *obtido, const char 
                            const char *arquivo, int linha);
 void teste_executar(const char *nome, void (*caso)(void));
 
+/* Atalho para os testes: cadastra um produto válido e devolve o ponteiro. */
+Produto *teste_cadastrar(Estoque *estoque, int codigo, Centavos preco, int quantidade);
+
 /* Suítes, uma por módulo de regras de negócio. */
 void suite_dinheiro(void);
+void suite_estoque(void);
 
 #endif /* TESTE_H */

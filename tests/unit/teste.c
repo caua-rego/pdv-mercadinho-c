@@ -65,9 +65,19 @@ void teste_executar(const char *nome, void (*caso)(void))
     fflush(stdout);
 }
 
+Produto *teste_cadastrar(Estoque *estoque, int codigo, Centavos preco, int quantidade)
+{
+    if (estoque_cadastrar(estoque, codigo, "Produto de teste", preco, quantidade) != ESTOQUE_OK) {
+        fprintf(stderr, "Nao foi possivel cadastrar o produto de teste %d.\n", codigo);
+        exit(EXIT_FAILURE);
+    }
+    return estoque_buscar(estoque, codigo);
+}
+
 int main(void)
 {
     suite_dinheiro();
+    suite_estoque();
 
     printf("\nResultado: %d casos (%d verificacoes), %d com falha.\n", casos_executados,
            verificacoes, casos_com_falha);

@@ -8,7 +8,8 @@
  * O estoque é um vetor de capacidade fixa, sem alocação dinâmica e sem
  * arquivos: tudo vive em memória enquanto o programa está aberto. Como o
  * vetor nunca é realocado e nenhum produto é removido, um `Produto *` obtido
- * aqui continua válido durante toda a execução.
+ * aqui continua válido durante toda a execução. O carrinho de compras
+ * depende dessa garantia.
  */
 #ifndef ESTOQUE_H
 #define ESTOQUE_H

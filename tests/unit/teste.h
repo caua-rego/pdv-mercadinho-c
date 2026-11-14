@@ -36,5 +36,6 @@ Produto *teste_cadastrar(Estoque *estoque, int codigo, Centavos preco, int quant
 /* Suítes, uma por módulo de regras de negócio. */
 void suite_dinheiro(void);
 void suite_estoque(void);
+void suite_carrinho(void);
 
 #endif /* TESTE_H */

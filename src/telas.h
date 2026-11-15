@@ -22,4 +22,7 @@ void tela_listar_estoque(const Estoque *estoque);
 /* Opção 4: mostra a ficha de um produto. */
 void tela_consultar_produto(const Estoque *estoque);
 
+/* Opção 5: conduz uma venda, do carrinho ao troco. */
+void tela_realizar_venda(Estoque *estoque);
+
 #endif /* TELAS_H */

@@ -26,7 +26,7 @@ SRC := $(wildcard src/*.c)
 OBJ := $(SRC:src/%.c=$(BUILD)/src/%.o)
 
 # Testes unitários: só os módulos de regras de negócio, sem entrada/saída
-DOMINIO      := dinheiro estoque carrinho
+DOMINIO      := dinheiro estoque carrinho venda
 DOMINIO_OBJ  := $(DOMINIO:%=$(BUILD)/src/%.o)
 TESTE_SRC    := $(wildcard tests/unit/*.c)
 TESTE_OBJ    := $(TESTE_SRC:tests/unit/%.c=$(BUILD)/tests/%.o)

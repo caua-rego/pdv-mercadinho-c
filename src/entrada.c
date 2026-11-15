@@ -32,7 +32,8 @@ static bool ler_linha(char *buffer, size_t tamanho)
     }
 
     size_t fim = strcspn(buffer, "\n");
-    bool completa = buffer[fim] == '\n';
+    /* Sem '\n', a linha só está completa se a entrada acabou logo depois dela. */
+    bool completa = buffer[fim] == '\n' || feof(stdin);
     buffer[fim] = '\0';
 
     if (!completa) {

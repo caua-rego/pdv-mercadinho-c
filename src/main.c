@@ -1,7 +1,7 @@
 /*
  * main.c — Ponto de entrada do PDV do mercadinho.
  *
- * Mantém o estado do dia (estoque) e repete o menu principal
+ * Mantém o estado do dia (estoque e relatório) e repete o menu principal
  * até o operador escolher "Sair". Cada opção é conduzida por uma tela.
  */
 #include <stdio.h>
@@ -9,6 +9,7 @@
 
 #include "entrada.h"
 #include "estoque.h"
+#include "relatorio.h"
 #include "telas.h"
 
 typedef enum {
@@ -34,16 +35,13 @@ static void exibir_menu(void)
     puts("====================================");
 }
 
-static void em_construcao(void)
-{
-    puts("[i] Opcao em construcao.");
-}
-
 int main(void)
 {
     Estoque estoque;
+    Relatorio relatorio;
 
     estoque_inicializar(&estoque);
+    relatorio_inicializar(&relatorio);
 
     OpcaoMenu opcao;
     do {
@@ -64,10 +62,10 @@ int main(void)
             tela_consultar_produto(&estoque);
             break;
         case OPCAO_VENDA:
-            tela_realizar_venda(&estoque);
+            tela_realizar_venda(&estoque, &relatorio);
             break;
         case OPCAO_RELATORIO:
-            em_construcao();
+            tela_relatorio_do_dia(&relatorio, &estoque);
             break;
         case OPCAO_SAIR:
             puts("\nEncerrando o PDV. Ate logo!");

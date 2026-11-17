@@ -80,6 +80,7 @@ int main(void)
     suite_estoque();
     suite_carrinho();
     suite_venda();
+    suite_relatorio();
 
     printf("\nResultado: %d casos (%d verificacoes), %d com falha.\n", casos_executados,
            verificacoes, casos_com_falha);

@@ -148,3 +148,15 @@ int estoque_contar_baixos(const Estoque *estoque)
     }
     return baixos;
 }
+
+const Produto *estoque_mais_vendido(const Estoque *estoque)
+{
+    const Produto *melhor = NULL;
+    for (int i = 0; i < estoque->total; i++) {
+        const Produto *p = &estoque->itens[i];
+        if (p->vendidos > 0 && (melhor == NULL || p->vendidos > melhor->vendidos)) {
+            melhor = p;
+        }
+    }
+    return melhor;
+}

@@ -38,5 +38,6 @@ void suite_dinheiro(void);
 void suite_estoque(void);
 void suite_carrinho(void);
 void suite_venda(void);
+void suite_relatorio(void);
 
 #endif /* TESTE_H */

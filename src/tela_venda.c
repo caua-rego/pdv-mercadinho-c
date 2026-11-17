@@ -113,7 +113,7 @@ static Centavos receber_dinheiro(Centavos total)
     }
 }
 
-void tela_realizar_venda(Estoque *estoque)
+void tela_realizar_venda(Estoque *estoque, Relatorio *relatorio)
 {
     puts("\n--- NOVA VENDA ---");
 
@@ -138,10 +138,11 @@ void tela_realizar_venda(Estoque *estoque)
     Centavos troco = venda_troco(&venda, receber_dinheiro(venda.total));
 
     carrinho_confirmar(&carrinho);
+    relatorio_registrar_venda(relatorio, &venda);
 
     char total[DINHEIRO_TAM_TEXTO];
     char texto_troco[DINHEIRO_TAM_TEXTO];
-    printf("\n[OK] Venda finalizada. Total: R$ %s | Troco: R$ %s\n",
-           dinheiro_formatar(venda.total, total, sizeof total),
+    printf("\n[OK] Venda #%d finalizada. Total: R$ %s | Troco: R$ %s\n",
+           relatorio->vendas_realizadas, dinheiro_formatar(venda.total, total, sizeof total),
            dinheiro_formatar(troco, texto_troco, sizeof texto_troco));
 }

@@ -88,4 +88,10 @@ bool produto_estoque_baixo(const Produto *produto);
 /* Quantos produtos cadastrados estão com estoque baixo. */
 int estoque_contar_baixos(const Estoque *estoque);
 
+/*
+ * Produto com mais unidades vendidas; no empate, o cadastrado primeiro.
+ * Devolve NULL se nada foi vendido ainda.
+ */
+const Produto *estoque_mais_vendido(const Estoque *estoque);
+
 #endif /* ESTOQUE_H */

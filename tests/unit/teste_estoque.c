@@ -15,6 +15,7 @@ static void estoque_comeca_vazio(void)
     VERIFICA(estoque_vazio(&estoque));
     VERIFICA(!estoque_cheio(&estoque));
     VERIFICA(estoque_buscar(&estoque, 101) == NULL);
+    VERIFICA(estoque_mais_vendido(&estoque) == NULL);
 }
 
 static void estoque_cadastra_e_encontra_produto(void)
@@ -130,6 +131,22 @@ static void estoque_identifica_estoque_baixo(void)
     VERIFICA_IGUAL(2, estoque_contar_baixos(&estoque));
 }
 
+static void estoque_aponta_o_mais_vendido(void)
+{
+    Estoque estoque;
+    estoque_inicializar(&estoque);
+    Produto *arroz = teste_cadastrar(&estoque, 101, 2490, 10);
+    Produto *leite = teste_cadastrar(&estoque, 102, 499, 10);
+    teste_cadastrar(&estoque, 103, 100, 10);
+
+    arroz->vendidos = 4;
+    leite->vendidos = 6;
+    VERIFICA(estoque_mais_vendido(&estoque) == leite);
+
+    arroz->vendidos = 6; /* empate: vence o cadastrado primeiro */
+    VERIFICA(estoque_mais_vendido(&estoque) == arroz);
+}
+
 static void estoque_descreve_todos_os_resultados(void)
 {
     for (int r = ESTOQUE_OK; r <= ESTOQUE_QUANTIDADE_INVALIDA; r++) {
@@ -149,5 +166,6 @@ void suite_estoque(void)
     EXECUTA(estoque_respeita_a_capacidade);
     EXECUTA(estoque_repoe_ate_o_limite);
     EXECUTA(estoque_identifica_estoque_baixo);
+    EXECUTA(estoque_aponta_o_mais_vendido);
     EXECUTA(estoque_descreve_todos_os_resultados);
 }

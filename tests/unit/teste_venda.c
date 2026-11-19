@@ -1,5 +1,5 @@
 /*
- * teste_venda.c — Total e troco.
+ * teste_venda.c — Total, troco e formas de pagamento.
  */
 #include "venda.h"
 
@@ -36,8 +36,17 @@ static void venda_calcula_o_troco(void)
     VERIFICA_IGUAL(9000, venda_troco(&venda, 10000));
 }
 
+static void venda_nomeia_as_formas_de_pagamento(void)
+{
+    VERIFICA_TEXTO("Dinheiro", forma_pagamento_nome(PAGAMENTO_DINHEIRO));
+    VERIFICA_TEXTO("Cartao de debito", forma_pagamento_nome(PAGAMENTO_DEBITO));
+    VERIFICA_TEXTO("Cartao de credito", forma_pagamento_nome(PAGAMENTO_CREDITO));
+    VERIFICA_TEXTO("PIX", forma_pagamento_nome(PAGAMENTO_PIX));
+}
+
 void suite_venda(void)
 {
     EXECUTA(venda_soma_o_carrinho);
     EXECUTA(venda_calcula_o_troco);
+    EXECUTA(venda_nomeia_as_formas_de_pagamento);
 }

@@ -12,13 +12,21 @@ void relatorio_inicializar(Relatorio *relatorio)
     memset(relatorio, 0, sizeof *relatorio);
 }
 
-void relatorio_registrar_venda(Relatorio *relatorio, const Venda *venda)
+void relatorio_registrar_venda(Relatorio *relatorio, const Venda *venda, FormaPagamento forma)
 {
     assert(relatorio != NULL && venda != NULL);
+    assert(forma >= PAGAMENTO_DINHEIRO && forma < PAGAMENTO_QUANTIDADE);
 
     relatorio->vendas_realizadas++;
     relatorio->unidades_vendidas += venda->unidades;
     relatorio->total_arrecadado += venda->total;
+    relatorio->por_forma[forma] += venda->total;
+}
+
+void relatorio_registrar_cancelamento(Relatorio *relatorio)
+{
+    assert(relatorio != NULL);
+    relatorio->vendas_canceladas++;
 }
 
 Centavos relatorio_ticket_medio(const Relatorio *relatorio)

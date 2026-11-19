@@ -1,10 +1,11 @@
 /*
  * tela_venda.c — Opção 5: conduz uma venda, do carrinho ao troco.
  *
- * Fluxo: incluir itens -> revisar o carrinho -> valor pago e troco ->
- * baixa no estoque.
+ * Fluxo: incluir itens -> revisar o carrinho -> forma de pagamento ->
+ * valor pago e troco (dinheiro) -> baixa no estoque.
  *
- * Nada sai do estoque antes de o pagamento ser concluído.
+ * Nada sai do estoque antes de o pagamento ser concluído: cancelar a venda
+ * em qualquer ponto anterior deixa o estoque exatamente como estava.
  */
 #include "telas.h"
 
@@ -94,13 +95,37 @@ static bool incluir_item(Estoque *estoque, Carrinho *carrinho)
     return true;
 }
 
-/* Lê o valor entregue em dinheiro até que ele cubra o total. */
-static Centavos receber_dinheiro(Centavos total)
+/* Mostra as formas de pagamento. Retorna false se o operador cancelar a venda. */
+static bool escolher_pagamento(FormaPagamento *forma)
+{
+    puts("\nForma de pagamento:");
+    for (int i = 0; i < PAGAMENTO_QUANTIDADE; i++) {
+        printf("  %d) %s\n", i + 1, forma_pagamento_nome((FormaPagamento)i));
+    }
+    puts("  0) Cancelar venda");
+
+    int opcao = ler_inteiro("Opcao: ", 0, PAGAMENTO_QUANTIDADE);
+    if (opcao == 0) {
+        return false;
+    }
+    *forma = (FormaPagamento)(opcao - 1);
+    return true;
+}
+
+/*
+ * Lê o valor entregue em dinheiro até que ele cubra o total.
+ * Retorna false se o operador digitar 0 para escolher outra forma de pagamento.
+ */
+static bool receber_dinheiro(Centavos total, Centavos *pago)
 {
     for (;;) {
-        Centavos valor = ler_decimal("Valor pago (R$): ", 0, VALOR_PAGO_MAX);
+        Centavos valor = ler_decimal("Valor pago (R$, 0 para voltar): ", 0, VALOR_PAGO_MAX);
+        if (valor == 0) {
+            return false;
+        }
         if (valor >= total) {
-            return valor;
+            *pago = valor;
+            return true;
         }
 
         char texto_pago[DINHEIRO_TAM_TEXTO];
@@ -110,6 +135,29 @@ static Centavos receber_dinheiro(Centavos total)
                dinheiro_formatar(valor, texto_pago, sizeof texto_pago),
                dinheiro_formatar(total, texto_total, sizeof texto_total),
                dinheiro_formatar(total - valor, texto_falta, sizeof texto_falta));
+    }
+}
+
+/*
+ * Conduz o pagamento até ele ser concluído ou a venda ser cancelada.
+ * Retorna false se a venda foi cancelada.
+ */
+static bool receber_pagamento(const Venda *venda, FormaPagamento *forma, Centavos *troco)
+{
+    for (;;) {
+        if (!escolher_pagamento(forma)) {
+            return false;
+        }
+        if (*forma != PAGAMENTO_DINHEIRO) {
+            *troco = 0;
+            return true;
+        }
+
+        Centavos pago = 0;
+        if (receber_dinheiro(venda->total, &pago)) {
+            *troco = venda_troco(venda, pago);
+            return true;
+        }
     }
 }
 
@@ -135,14 +183,24 @@ void tela_realizar_venda(Estoque *estoque, Relatorio *relatorio)
 
     exibir_carrinho(&carrinho);
     Venda venda = venda_calcular(&carrinho);
-    Centavos troco = venda_troco(&venda, receber_dinheiro(venda.total));
+
+    FormaPagamento forma = PAGAMENTO_DINHEIRO;
+    Centavos troco = 0;
+    if (!receber_pagamento(&venda, &forma, &troco)) {
+        relatorio_registrar_cancelamento(relatorio);
+        puts("[i] Venda cancelada. Nenhum item saiu do estoque.");
+        return;
+    }
 
     carrinho_confirmar(&carrinho);
-    relatorio_registrar_venda(relatorio, &venda);
+    relatorio_registrar_venda(relatorio, &venda, forma);
 
     char total[DINHEIRO_TAM_TEXTO];
-    char texto_troco[DINHEIRO_TAM_TEXTO];
-    printf("\n[OK] Venda #%d finalizada. Total: R$ %s | Troco: R$ %s\n",
-           relatorio->vendas_realizadas, dinheiro_formatar(venda.total, total, sizeof total),
-           dinheiro_formatar(troco, texto_troco, sizeof texto_troco));
+    printf("\n[OK] Venda #%d finalizada (%s). Total: R$ %s", relatorio->vendas_realizadas,
+           forma_pagamento_nome(forma), dinheiro_formatar(venda.total, total, sizeof total));
+    if (forma == PAGAMENTO_DINHEIRO) {
+        char texto_troco[DINHEIRO_TAM_TEXTO];
+        printf(" | Troco: R$ %s", dinheiro_formatar(troco, texto_troco, sizeof texto_troco));
+    }
+    putchar('\n');
 }

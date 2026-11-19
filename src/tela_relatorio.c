@@ -16,6 +16,7 @@ void tela_relatorio_do_dia(const Relatorio *relatorio, const Estoque *estoque)
 {
     puts("\n--- RELATORIO DO DIA ---");
     printf("Vendas realizadas ......: %d\n", relatorio->vendas_realizadas);
+    printf("Vendas canceladas ......: %d\n", relatorio->vendas_canceladas);
     printf("Unidades vendidas ......: %d\n", relatorio->unidades_vendidas);
     linha_valor("Total arrecadado .......", relatorio->total_arrecadado);
 
@@ -29,5 +30,14 @@ void tela_relatorio_do_dia(const Relatorio *relatorio, const Estoque *estoque)
     } else {
         printf("Produto mais vendido ...: %s (codigo %d) - %d un.\n", top->nome, top->codigo,
                top->vendidos);
+    }
+
+    if (relatorio->vendas_realizadas > 0) {
+        puts("\nArrecadado por forma de pagamento:");
+        for (int i = 0; i < PAGAMENTO_QUANTIDADE; i++) {
+            char valor[DINHEIRO_TAM_TEXTO];
+            printf("  %-20s R$ %12s\n", forma_pagamento_nome((FormaPagamento)i),
+                   dinheiro_formatar(relatorio->por_forma[i], valor, sizeof valor));
+        }
     }
 }

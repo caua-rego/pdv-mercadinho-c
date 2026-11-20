@@ -19,6 +19,8 @@ void relatorio_registrar_venda(Relatorio *relatorio, const Venda *venda, FormaPa
 
     relatorio->vendas_realizadas++;
     relatorio->unidades_vendidas += venda->unidades;
+    relatorio->total_bruto += venda->bruto;
+    relatorio->total_descontos += venda->desconto;
     relatorio->total_arrecadado += venda->total;
     relatorio->por_forma[forma] += venda->total;
 }

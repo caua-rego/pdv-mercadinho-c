@@ -1,5 +1,5 @@
 /*
- * venda.c — Cálculo do total e do troco.
+ * venda.c — Cálculo de desconto, total e troco.
  */
 #include "venda.h"
 
@@ -18,12 +18,15 @@ const char *forma_pagamento_nome(FormaPagamento forma)
     return NOMES_PAGAMENTO[forma];
 }
 
-Venda venda_calcular(const Carrinho *carrinho)
+Venda venda_calcular(const Carrinho *carrinho, long long desconto_pontos_base)
 {
     assert(carrinho != NULL);
+    assert(desconto_pontos_base >= 0 && desconto_pontos_base <= DESCONTO_MAX_PONTOS_BASE);
 
     Venda venda;
-    venda.total = carrinho_total(carrinho);
+    venda.bruto = carrinho_total(carrinho);
+    venda.desconto = dinheiro_percentual(venda.bruto, desconto_pontos_base);
+    venda.total = venda.bruto - venda.desconto;
     venda.unidades = carrinho_unidades(carrinho);
     return venda;
 }

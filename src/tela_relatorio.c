@@ -18,6 +18,8 @@ void tela_relatorio_do_dia(const Relatorio *relatorio, const Estoque *estoque)
     printf("Vendas realizadas ......: %d\n", relatorio->vendas_realizadas);
     printf("Vendas canceladas ......: %d\n", relatorio->vendas_canceladas);
     printf("Unidades vendidas ......: %d\n", relatorio->unidades_vendidas);
+    linha_valor("Total bruto ............", relatorio->total_bruto);
+    linha_valor("Descontos concedidos ...", relatorio->total_descontos);
     linha_valor("Total arrecadado .......", relatorio->total_arrecadado);
 
     if (relatorio->vendas_realizadas > 0) {

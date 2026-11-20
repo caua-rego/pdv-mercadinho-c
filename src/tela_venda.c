@@ -1,8 +1,8 @@
 /*
  * tela_venda.c — Opção 5: conduz uma venda, do carrinho ao troco.
  *
- * Fluxo: incluir itens -> revisar o carrinho -> forma de pagamento ->
- * valor pago e troco (dinheiro) -> baixa no estoque.
+ * Fluxo: incluir itens -> revisar o carrinho -> desconto (opcional) ->
+ * forma de pagamento -> valor pago e troco (dinheiro) -> baixa no estoque.
  *
  * Nada sai do estoque antes de o pagamento ser concluído: cancelar a venda
  * em qualquer ponto anterior deixa o estoque exatamente como estava.
@@ -95,6 +95,30 @@ static bool incluir_item(Estoque *estoque, Carrinho *carrinho)
     return true;
 }
 
+/* Pergunta se há desconto e devolve o percentual em pontos-base (0 = sem desconto). */
+static long long perguntar_desconto(void)
+{
+    if (!ler_confirmacao("Aplicar desconto")) {
+        return 0;
+    }
+
+    char pergunta[48];
+    snprintf(pergunta, sizeof pergunta,
+             "Percentual de desconto (0 a %d%%): ", DESCONTO_MAX_PONTOS_BASE / 100);
+    return ler_decimal(pergunta, 0, DESCONTO_MAX_PONTOS_BASE);
+}
+
+static void exibir_desconto(const Venda *venda, long long pontos_base)
+{
+    char percentual[DINHEIRO_TAM_TEXTO];
+    char desconto[DINHEIRO_TAM_TEXTO];
+    char total[DINHEIRO_TAM_TEXTO];
+    printf("  Desconto de %s%%: - R$ %s\n",
+           dinheiro_formatar(pontos_base, percentual, sizeof percentual),
+           dinheiro_formatar(venda->desconto, desconto, sizeof desconto));
+    printf("  TOTAL A PAGAR: R$ %s\n", dinheiro_formatar(venda->total, total, sizeof total));
+}
+
 /* Mostra as formas de pagamento. Retorna false se o operador cancelar a venda. */
 static bool escolher_pagamento(FormaPagamento *forma)
 {
@@ -182,7 +206,11 @@ void tela_realizar_venda(Estoque *estoque, Relatorio *relatorio)
     }
 
     exibir_carrinho(&carrinho);
-    Venda venda = venda_calcular(&carrinho);
+    long long desconto = perguntar_desconto();
+    Venda venda = venda_calcular(&carrinho, desconto);
+    if (desconto > 0) {
+        exibir_desconto(&venda, desconto);
+    }
 
     FormaPagamento forma = PAGAMENTO_DINHEIRO;
     Centavos troco = 0;

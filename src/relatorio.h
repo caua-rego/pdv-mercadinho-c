@@ -14,7 +14,9 @@ typedef struct {
     int vendas_realizadas;                    /* vendas pagas */
     int vendas_canceladas;                    /* vendas desistidas antes do pagamento */
     int unidades_vendidas;                    /* soma das unidades das vendas pagas */
-    Centavos total_arrecadado;                /* soma dos totais das vendas pagas */
+    Centavos total_bruto;                     /* soma dos carrinhos, antes dos descontos */
+    Centavos total_descontos;                 /* descontos concedidos */
+    Centavos total_arrecadado;                /* total_bruto - total_descontos */
     Centavos por_forma[PAGAMENTO_QUANTIDADE]; /* arrecadado em cada forma de pagamento */
 } Relatorio;
 

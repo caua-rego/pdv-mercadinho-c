@@ -5,10 +5,12 @@
 
 #include "teste.h"
 
-static Venda venda_de(Centavos total, int unidades)
+static Venda venda_de(Centavos bruto, Centavos desconto, int unidades)
 {
     Venda venda;
-    venda.total = total;
+    venda.bruto = bruto;
+    venda.desconto = desconto;
+    venda.total = bruto - desconto;
     venda.unidades = unidades;
     return venda;
 }
@@ -33,15 +35,17 @@ static void relatorio_acumula_vendas_por_forma_de_pagamento(void)
     Relatorio relatorio;
     relatorio_inicializar(&relatorio);
 
-    Venda debito = venda_de(3488, 4);
-    Venda dinheiro = venda_de(1996, 3);
-    Venda pix = venda_de(900, 4);
+    Venda debito = venda_de(3488, 0, 4);
+    Venda dinheiro = venda_de(1996, 0, 3);
+    Venda pix = venda_de(1000, 100, 4);
     relatorio_registrar_venda(&relatorio, &debito, PAGAMENTO_DEBITO);
     relatorio_registrar_venda(&relatorio, &dinheiro, PAGAMENTO_DINHEIRO);
     relatorio_registrar_venda(&relatorio, &pix, PAGAMENTO_PIX);
 
     VERIFICA_IGUAL(3, relatorio.vendas_realizadas);
     VERIFICA_IGUAL(11, relatorio.unidades_vendidas);
+    VERIFICA_IGUAL(6484, relatorio.total_bruto);
+    VERIFICA_IGUAL(100, relatorio.total_descontos);
     VERIFICA_IGUAL(6384, relatorio.total_arrecadado);
     VERIFICA_IGUAL(1996, relatorio.por_forma[PAGAMENTO_DINHEIRO]);
     VERIFICA_IGUAL(3488, relatorio.por_forma[PAGAMENTO_DEBITO]);
@@ -66,13 +70,13 @@ static void relatorio_calcula_ticket_medio_arredondado(void)
     Relatorio relatorio;
     relatorio_inicializar(&relatorio);
 
-    Venda a = venda_de(3488, 1);
-    Venda b = venda_de(1996, 1);
+    Venda a = venda_de(3488, 0, 1);
+    Venda b = venda_de(1996, 0, 1);
     relatorio_registrar_venda(&relatorio, &a, PAGAMENTO_DEBITO);
     relatorio_registrar_venda(&relatorio, &b, PAGAMENTO_DINHEIRO);
     VERIFICA_IGUAL(2742, relatorio_ticket_medio(&relatorio)); /* 54,84 / 2 */
 
-    Venda c = venda_de(1, 1);
+    Venda c = venda_de(1, 0, 1);
     relatorio_registrar_venda(&relatorio, &c, PAGAMENTO_PIX);
     VERIFICA_IGUAL(1828, relatorio_ticket_medio(&relatorio)); /* 54,85 / 3 = 18,2833 */
 }

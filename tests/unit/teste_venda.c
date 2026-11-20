@@ -1,5 +1,5 @@
 /*
- * teste_venda.c — Total, troco e formas de pagamento.
+ * teste_venda.c — Desconto, total, troco e formas de pagamento.
  */
 #include "venda.h"
 
@@ -13,15 +13,46 @@ static void preparar(Estoque *estoque, Carrinho *carrinho)
     carrinho_adicionar(carrinho, teste_cadastrar(estoque, 501, 250, 6), 4);
 }
 
-static void venda_soma_o_carrinho(void)
+static void venda_sem_desconto_cobra_o_bruto(void)
 {
     Estoque estoque;
     Carrinho carrinho;
     preparar(&estoque, &carrinho);
 
-    Venda venda = venda_calcular(&carrinho);
+    Venda venda = venda_calcular(&carrinho, 0);
+    VERIFICA_IGUAL(1000, venda.bruto);
+    VERIFICA_IGUAL(0, venda.desconto);
     VERIFICA_IGUAL(1000, venda.total);
     VERIFICA_IGUAL(4, venda.unidades);
+}
+
+static void venda_aplica_desconto_percentual(void)
+{
+    Estoque estoque;
+    Carrinho carrinho;
+    preparar(&estoque, &carrinho);
+
+    Venda venda = venda_calcular(&carrinho, 1000); /* 10% */
+    VERIFICA_IGUAL(100, venda.desconto);
+    VERIFICA_IGUAL(900, venda.total);
+
+    venda = venda_calcular(&carrinho, DESCONTO_MAX_PONTOS_BASE); /* 50% */
+    VERIFICA_IGUAL(500, venda.desconto);
+    VERIFICA_IGUAL(500, venda.total);
+}
+
+static void venda_arredonda_o_desconto_ao_centavo(void)
+{
+    Estoque estoque;
+    estoque_inicializar(&estoque);
+    Carrinho carrinho;
+    carrinho_inicializar(&carrinho);
+    carrinho_adicionar(&carrinho, teste_cadastrar(&estoque, 1, 999, 1), 1);
+
+    Venda venda = venda_calcular(&carrinho, 1250); /* 12,5% de 9,99 = 1,24875 */
+    VERIFICA_IGUAL(125, venda.desconto);
+    VERIFICA_IGUAL(874, venda.total);
+    VERIFICA_IGUAL(venda.bruto, venda.desconto + venda.total);
 }
 
 static void venda_calcula_o_troco(void)
@@ -29,7 +60,7 @@ static void venda_calcula_o_troco(void)
     Estoque estoque;
     Carrinho carrinho;
     preparar(&estoque, &carrinho);
-    Venda venda = venda_calcular(&carrinho);
+    Venda venda = venda_calcular(&carrinho, 0);
 
     VERIFICA_IGUAL(0, venda_troco(&venda, 1000));
     VERIFICA_IGUAL(1, venda_troco(&venda, 1001));
@@ -46,7 +77,9 @@ static void venda_nomeia_as_formas_de_pagamento(void)
 
 void suite_venda(void)
 {
-    EXECUTA(venda_soma_o_carrinho);
+    EXECUTA(venda_sem_desconto_cobra_o_bruto);
+    EXECUTA(venda_aplica_desconto_percentual);
+    EXECUTA(venda_arredonda_o_desconto_ao_centavo);
     EXECUTA(venda_calcula_o_troco);
     EXECUTA(venda_nomeia_as_formas_de_pagamento);
 }

@@ -185,6 +185,24 @@ static bool receber_pagamento(const Venda *venda, FormaPagamento *forma, Centavo
     }
 }
 
+/* Avisa quais produtos vendidos ficaram abaixo do estoque mínimo. */
+static void alertar_reposicao(const Carrinho *carrinho)
+{
+    bool cabecalho_exibido = false;
+
+    for (int i = 0; i < carrinho->total_itens; i++) {
+        const Produto *p = carrinho->itens[i].produto;
+        if (!produto_estoque_baixo(p)) {
+            continue;
+        }
+        if (!cabecalho_exibido) {
+            puts("\n[ALERTA DE REPOSICAO]");
+            cabecalho_exibido = true;
+        }
+        printf("  - %s (codigo %d): restam %d un.\n", p->nome, p->codigo, p->quantidade);
+    }
+}
+
 void tela_realizar_venda(Estoque *estoque, Relatorio *relatorio)
 {
     puts("\n--- NOVA VENDA ---");
@@ -231,4 +249,6 @@ void tela_realizar_venda(Estoque *estoque, Relatorio *relatorio)
         printf(" | Troco: R$ %s", dinheiro_formatar(troco, texto_troco, sizeof texto_troco));
     }
     putchar('\n');
+
+    alertar_reposicao(&carrinho);
 }

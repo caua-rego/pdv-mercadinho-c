@@ -32,7 +32,7 @@ TESTE_SRC    := $(wildcard tests/unit/*.c)
 TESTE_OBJ    := $(TESTE_SRC:tests/unit/%.c=$(BUILD)/tests/%.o)
 TESTE_BIN    := $(BUILD)/testes_unitarios
 
-.PHONY: all run test test-unit clean help
+.PHONY: all run test test-unit test-e2e clean help
 
 all: $(BIN) ## compila o PDV (./pdv)
 
@@ -53,10 +53,13 @@ $(TESTE_BIN): $(TESTE_OBJ) $(DOMINIO_OBJ)
 run: $(BIN) ## compila e executa o PDV
 	./$(BIN)
 
-test: test-unit ## roda todos os testes
+test: test-unit test-e2e ## roda todos os testes
 
 test-unit: $(TESTE_BIN) ## roda os testes unitários das regras de negócio
 	./$(TESTE_BIN)
+
+test-e2e: $(BIN) ## roda os testes ponta a ponta (roteiro de testes)
+	SAIDA=$(BUILD)/e2e sh tests/e2e/run.sh ./$(BIN)
 
 clean: ## apaga os arquivos gerados
 	rm -rf $(BUILD) $(BIN) $(BIN).exe

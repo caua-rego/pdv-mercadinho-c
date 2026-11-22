@@ -1,0 +1,13 @@
+[OK] Produto "Arroz Tipo 1 5kg" cadastrado com sucesso.
+[!] Ja existe um produto com o codigo 101.
+[!] O texto nao pode ficar vazio.
+[!] Texto muito longo (maximo de 30 caracteres).
+[!] O valor nao pode ser negativo.
+[!] Digite um valor entre 0,01 e 99.999,99.
+[!] Valor invalido. Use numeros com ate 2 casas decimais, ex.: 12,50
+[!] O valor nao pode ser negativo.
+[OK] Produto "Feijao Carioca 1kg" cadastrado com sucesso.
+101      Arroz Tipo 1 5kg                      24,90       10
+102      Feijao Carioca 1kg                     8,49        3  << ESTOQUE BAIXO
+2 produto(s) cadastrado(s). 1 com estoque baixo (menos de 5 un.).
+Encerrando o PDV. Ate logo!

@@ -1,0 +1,16 @@
+[!] Responda com 's' ou 'n'.
+[!] Digite um valor entre 0,00 e 50,00.
+Desconto de 10,00%: - R$ 1,00
+TOTAL A PAGAR: R$ 9,00
+[OK] Venda #1 finalizada (PIX). Total: R$ 9,00
+[ALERTA DE REPOSICAO]
+- Detergente 500ml (codigo 501): restam 2 un.
+[i] Venda cancelada. Nenhum item saiu do estoque.
+501      Detergente 500ml                       2,50        2  << ESTOQUE BAIXO
+Vendas realizadas ......: 1
+Vendas canceladas ......: 1
+Total bruto ............: R$ 10,00
+Descontos concedidos ...: R$ 1,00
+Total arrecadado .......: R$ 9,00
+PIX                  R$         9,00
+Encerrando o PDV. Ate logo!

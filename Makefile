@@ -32,7 +32,12 @@ TESTE_SRC    := $(wildcard tests/unit/*.c)
 TESTE_OBJ    := $(TESTE_SRC:tests/unit/%.c=$(BUILD)/tests/%.o)
 TESTE_BIN    := $(BUILD)/testes_unitarios
 
-.PHONY: all run test test-unit test-e2e clean help
+SANITIZERS := -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
+              -fno-sanitize-recover=all
+VALGRIND   := valgrind --quiet --error-exitcode=99 --leak-check=full
+ANALYZER   ?= clang
+
+.PHONY: all run test test-unit test-e2e sanitize memcheck analyze clean help
 
 all: $(BIN) ## compila o PDV (./pdv)
 
@@ -60,6 +65,18 @@ test-unit: $(TESTE_BIN) ## roda os testes unitários das regras de negócio
 
 test-e2e: $(BIN) ## roda os testes ponta a ponta (roteiro de testes)
 	SAIDA=$(BUILD)/e2e sh tests/e2e/run.sh ./$(BIN)
+
+sanitize: ## roda todos os testes com AddressSanitizer e UndefinedBehaviorSanitizer
+	$(MAKE) BUILD=$(BUILD)/sanitize BIN=$(BUILD)/sanitize/pdv \
+	        CFLAGS="$(SANITIZERS)" LDFLAGS="$(SANITIZERS)" test
+
+memcheck: $(BIN) $(TESTE_BIN) ## roda todos os testes sob o Valgrind (Linux)
+	$(VALGRIND) ./$(TESTE_BIN)
+	EXECUTOR="$(VALGRIND)" SAIDA=$(BUILD)/memcheck sh tests/e2e/run.sh ./$(BIN)
+
+analyze: ## análise estática com o analisador do Clang
+	$(ANALYZER) --analyze --analyzer-output text -Xclang -analyzer-werror \
+	        -std=c99 -Isrc $(SRC) $(TESTE_SRC)
 
 clean: ## apaga os arquivos gerados
 	rm -rf $(BUILD) $(BIN) $(BIN).exe

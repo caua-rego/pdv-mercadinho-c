@@ -5,7 +5,7 @@
 # Variáveis úteis na linha de comando:
 #   CC=clang     escolhe o compilador (padrão: cc)
 #   CFLAGS=...   otimização/depuração; os warnings são sempre adicionados
-#   WERROR=1     transforma warnings em erros
+#   WERROR=1     transforma warnings em erros (usado no CI)
 
 CC     ?= cc
 CFLAGS ?= -O2

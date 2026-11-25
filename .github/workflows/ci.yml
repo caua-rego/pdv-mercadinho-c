@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-test:
+    name: Build e testes (${{ matrix.os }}, ${{ matrix.cc }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        cc: [gcc, clang]
+        exclude:
+          # No macOS, "gcc" é só um apelido para o clang.
+          - os: macos-latest
+            cc: gcc
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compilar (warnings como erros)
+        run: make CC=${{ matrix.cc }} WERROR=1
+      - name: Testes unitários e ponta a ponta
+        run: make CC=${{ matrix.cc }} WERROR=1 test
+
+  sanitizers:
+    name: AddressSanitizer + UBSan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Kernels recentes usam mais bits de ASLR do que o ASan suporta.
+      - name: Ajustar ASLR para o ASan
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Testes com sanitizers
+        run: make CC=clang WERROR=1 sanitize
+
+  valgrind:
+    name: Valgrind
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar o Valgrind
+        run: sudo apt-get update && sudo apt-get install -y valgrind
+      - name: Testes sob o Valgrind
+        run: make WERROR=1 memcheck
+
+  analise-estatica:
+    name: Análise estática (Clang)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clang Static Analyzer
+        run: make analyze

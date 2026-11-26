@@ -36,8 +36,9 @@ SANITIZERS := -O1 -g -fno-omit-frame-pointer -fsanitize=address,undefined \
               -fno-sanitize-recover=all
 VALGRIND   := valgrind --quiet --error-exitcode=99 --leak-check=full
 ANALYZER   ?= clang
+FORMATAR   := $(wildcard src/*.[ch] tests/unit/*.[ch])
 
-.PHONY: all run test test-unit test-e2e sanitize memcheck analyze clean help
+.PHONY: all run test test-unit test-e2e sanitize memcheck analyze format clean help
 
 all: $(BIN) ## compila o PDV (./pdv)
 
@@ -77,6 +78,9 @@ memcheck: $(BIN) $(TESTE_BIN) ## roda todos os testes sob o Valgrind (Linux)
 analyze: ## análise estática com o analisador do Clang
 	$(ANALYZER) --analyze --analyzer-output text -Xclang -analyzer-werror \
 	        -std=c99 -Isrc $(SRC) $(TESTE_SRC)
+
+format: ## formata o código com clang-format
+	clang-format -i $(FORMATAR)
 
 clean: ## apaga os arquivos gerados
 	rm -rf $(BUILD) $(BIN) $(BIN).exe

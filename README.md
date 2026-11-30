@@ -187,6 +187,7 @@ pdv-mercadinho-c/
 │   ├── RELATORIO.md         relatório do trabalho (fonte)
 │   └── relatorio.pdf        relatório do trabalho (entrega)
 ├── .github/workflows/ci.yml pipeline de integração contínua
+├── CHANGELOG.md
 └── Makefile
 ```
 
@@ -196,12 +197,15 @@ pdv-mercadinho-c/
   funções públicas documentadas no `.h`, pré-condições verificadas com `assert`.
 - **Commits:** [Conventional Commits](https://www.conventionalcommits.org/pt-br/) em português
   (`feat(venda): ...`, `fix(entrada): ...`, `test(e2e): ...`). Cada commit compila e passa nos testes.
+- **Versões:** [Versionamento Semântico](https://semver.org/lang/pt-BR/), com o histórico em
+  [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentação
 
 - [Arquitetura e decisões técnicas](docs/ARQUITETURA.md)
 - [Roteiro de testes](docs/ROTEIRO_DE_TESTES.md)
 - [Relatório do trabalho](docs/RELATORIO.md) ([PDF](docs/relatorio.pdf))
+- [Histórico de versões](CHANGELOG.md)
 
 ## Autor
 
